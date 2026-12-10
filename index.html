@@ -3,36 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f7f3ea" />
-    <title>3636 Sponsorship Outreach Guide</title>
+    <meta name="theme-color" content="#0b0b0d" />
+    <title>3636 Outreach Guide</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to guide</a>
-
-    <main id="main" class="guide">
-      <header class="guide-header">
-        <p>3636 Sponsorship Outreach</p>
-        <p id="stepCount">Step 1 of 4</p>
+    <a class="skip-link" href="#guide">Skip to guide</a>
+    <main class="reader">
+      <header class="reader-header">
+        <h1>3636 Outreach Guide</h1>
       </header>
-
-      <article class="step-content" id="stepContent" aria-live="polite">
-        <p class="eyebrow">Step 1</p>
-        <h1>Find a company or person to sponsor us.</h1>
-        <p class="lede">Start with a connection. You can find a new lead or ask for help identifying one.</p>
-        <p class="action">Ask Ethan for a sponsor!</p>
-      </article>
-
-      <nav class="guide-nav" aria-label="Guide navigation">
-        <button class="nav-button nav-button-back" id="backButton" type="button" disabled>
-          Back
-        </button>
-        <button class="nav-button nav-button-next" id="nextButton" type="button">
-          Next
-        </button>
-      </nav>
+      <p class="load-status" id="loadStatus" aria-live="polite">Loading guide…</p>
+      <article class="markdown" id="guide" aria-busy="true"></article>
+      <p class="load-error" id="loadError" role="alert" hidden></p>
     </main>
-
     <script src="script.js"></script>
   </body>
 </html>

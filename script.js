@@ -1,133 +1,134 @@
-const steps = [
-  {
-    eyebrow: "Step 1",
-    title: "Find a company or person to sponsor us.",
-    lede: "Start with a connection. You can find a new lead or ask for help identifying one.",
-    body: `<p class="action">Ask Ethan for a sponsor!</p>`,
-  },
-  {
-    eyebrow: "Step 2",
-    title: "Research them before you email.",
-    lede: "This is why these emails work. Spend a few minutes learning what matters to them.",
-    body: `
-      <ul class="checklist">
-        <li>What does their company actually do?</li>
-        <li>What projects are they proud of?</li>
-        <li>What's their personal background? Check LinkedIn.</li>
-        <li>How does your event connect to their values?</li>
-      </ul>
-    `,
-  },
-  {
-    eyebrow: "Step 3",
-    title: "Use this email template.",
-    lede: "Replace every bracketed detail with something specific and personal.",
-    body: `
-      <pre class="email" id="emailTemplate">Hi [Name],
+const guide = document.querySelector("#guide");
+const loadStatus = document.querySelector("#loadStatus");
+const loadError = document.querySelector("#loadError");
 
-My name is [your name], and I am a high school student from Portland, Oregon. I'm part of FIRST Robotics Team 3636. We are a registered 501(c)(3) charity organization.
-
-We have heard great things about [Company Name]. [Add specific research here—mention products, initiatives, or things you genuinely admire. Be detailed and personal.]
-
-We are looking for sponsors and need help participating in the FIRST Robotics Competition. Would [Company] like to support us through a financial donation or raw materials?
-
-Our team and subteams give us a community to belong to, and I want future students to have the chance to experience it too.
-
-I'd love to send you more information and schedule a call. I am available next Tuesday afternoon on [date]. Let me know if another time works for you.
-
-Thanks and warm regards,
-[Your Name]
-
-P.S. If you are the wrong person to reach out to, please direct me to the appropriate person.</pre>
-      <button class="copy-button" id="copyButton" type="button">Copy email</button>
-      <p class="packet-note">Ask Ethan if you need to include the <a href="https://docs.google.com/document/d/1NlX8s9NCuroZgcrCJ6rTBGrAQN5hp6aZUWMbwR0hqGk/edit?tab=t.0" target="_blank" rel="noreferrer">sponsorship packet</a>. If so, download it as a PDF and attach it. CC <a href="mailto:3636businessteam@gmail.com">3636businessteam@gmail.com</a>.</p>
-      <p class="packet-note"><a href="#step-4" data-go-step="3">Read additional outreach tips</a>.</p>
-      <p class="action">When you finish this step, report back to Ethan to see what's next.</p>
-    `,
-  },
-  {
-    eyebrow: "Additional info",
-    title: "More outreach tips.",
-    lede: "Use these details to find leads, follow up, and improve your email.",
-    body: `
-      <div class="extra-section">
-        <h2>Find sponsors</h2>
-        <p>Search for <strong>frc "sponsorship"</strong>. Target companies you know and local businesses. Do not spam CEOs.</p>
-      </div>
-      <div class="extra-section">
-        <h2>Follow up</h2>
-        <p>Send the first email, follow up 5 days later, again 4–5 days later, and one final time 2–3 weeks later. Then stop.</p>
-      </div>
-      <div class="extra-section">
-        <h2>Ask for an email review</h2>
-        <p>Research a real company, write your draft, and email <a href="mailto:3636businessteam@gmail.com">3636businessteam@gmail.com</a> with the subject "Email Review - [Company Name]", your draft, and a few sentences about your research.</p>
-      </div>
-      <div class="extra-section">
-        <h2>Do not</h2>
-        <p>Do not use general support addresses, send LinkedIn messages, be generic, lie, follow up more than three times, or try to sound older. Being a teenager is an advantage.</p>
-      </div>
-      <p class="action">When you finish this step, report back to Ethan to see what's next.</p>
-    `,
-  },
-];
-
-const stepContent = document.querySelector("#stepContent");
-const stepCount = document.querySelector("#stepCount");
-const backButton = document.querySelector("#backButton");
-const nextButton = document.querySelector("#nextButton");
-let currentStep = 0;
-
-function renderStep(index) {
-  currentStep = Math.max(0, Math.min(index, steps.length - 1));
-  const step = steps[currentStep];
-
-  stepContent.innerHTML = `
-    <p class="eyebrow">${step.eyebrow}</p>
-    <h1>${step.title}</h1>
-    <p class="lede">${step.lede}</p>
-    ${step.body}
-  `;
-
-  stepCount.textContent = `Step ${currentStep + 1} of ${steps.length}`;
-  backButton.disabled = currentStep === 0;
-  nextButton.textContent = currentStep === steps.length - 1 ? "Start over" : "Next";
-  history.replaceState(null, "", `#step-${currentStep + 1}`);
-  stepContent.scrollTop = 0;
-
-  const copyButton = document.querySelector("#copyButton");
-  if (copyButton) {
-    copyButton.addEventListener("click", copyTemplate);
-  }
-
-  document.querySelectorAll("[data-go-step]").forEach((link) => {
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      renderStep(Number(link.dataset.goStep));
-    });
-  });
+function escapeHtml(text) {
+  return text.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[character]);
 }
 
-async function copyTemplate() {
-  const template = document.querySelector("#emailTemplate");
-  const copyButton = document.querySelector("#copyButton");
-  if (!template || !copyButton) return;
+function renderInline(text) {
+  const escaped = escapeHtml(text.replace(/\\([\\`*_{}\[\]()#+\-.!])/g, "$1"));
+  return escaped
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+|mailto:[^\s)]+|#[\w-]+)\)/g, (_, label, href) => {
+      const external = href.startsWith("https://") || href.startsWith("http://");
+      const attrs = external ? ' target="_blank" rel="noreferrer"' : "";
+      return `<a href="${href}"${attrs}>${label}</a>`;
+    })
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/`([^`]+)`/g, "<code>$1</code>");
+}
 
+function renderMarkdown(markdown) {
+  const lines = markdown.replace(/\r/g, "").split("\n");
+  const output = [];
+  let paragraph = [];
+  let listType = "";
+  let codeLines = null;
+
+  function flushParagraph() {
+    if (!paragraph.length) return;
+    output.push(`<p>${paragraph.map((line) => renderInline(line.trim())).join(" ")}</p>`);
+    paragraph = [];
+  }
+
+  function closeList() {
+    if (!listType) return;
+    output.push(`</${listType}>`);
+    listType = "";
+  }
+
+  for (const line of lines) {
+    if (codeLines) {
+      if (/^\s*```/.test(line)) {
+        output.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+        codeLines = null;
+      } else {
+        codeLines.push(line);
+      }
+      continue;
+    }
+
+    if (/^\s*```/.test(line)) {
+      flushParagraph();
+      closeList();
+      codeLines = [];
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const level = heading[1].length;
+      output.push(`<h${level}>${renderInline(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    const item = line.match(/^\s*(?:[-*+]|\d+[.)]|•)\s+(.+)$/);
+    if (item) {
+      flushParagraph();
+      const nextListType = /^\s*\d+[.)]/.test(line) ? "ol" : "ul";
+      if (listType !== nextListType) {
+        closeList();
+        output.push(`<${nextListType}>`);
+        listType = nextListType;
+      }
+      output.push(`<li>${renderInline(item[1])}</li>`);
+      continue;
+    }
+
+    if (!line.trim()) {
+      flushParagraph();
+      closeList();
+      continue;
+    }
+
+    closeList();
+    paragraph.push(line);
+  }
+
+  flushParagraph();
+  closeList();
+  if (codeLines) {
+    output.push(`<pre><code>${escapeHtml(codeLines.join("\n"))}</code></pre>`);
+  }
+  return output.join("\n");
+}
+
+async function loadMarkdown(path) {
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error(`Could not load ${path} (${response.status}).`);
+  }
+  return response.text();
+}
+
+async function loadGuide() {
   try {
-    await navigator.clipboard.writeText(template.textContent);
-    copyButton.textContent = "Copied!";
-  } catch {
-    copyButton.textContent = "Select the email";
-  }
+    const [mainGuide, additionalInfo] = await Promise.all([
+      loadMarkdown("./Outreach%20Guide%20Emails_Calls.md"),
+      loadMarkdown("./Outreach%20Guide%20Emails_Calls%20(1).md"),
+    ]);
 
-  window.setTimeout(() => {
-    copyButton.textContent = "Copy email";
-  }, 1800);
+    guide.innerHTML = `
+      ${renderMarkdown(mainGuide)}
+      <p class="additional-link"><a href="#additional-info">Read additional outreach information ↓</a></p>
+      <div id="additional-info">${renderMarkdown(additionalInfo)}</div>
+    `;
+    loadStatus.remove();
+    guide.setAttribute("aria-busy", "false");
+  } catch (error) {
+    loadStatus.textContent = "The guide could not be loaded.";
+    loadError.hidden = false;
+    loadError.textContent = `${error.message} Check that the Markdown files are beside index.html and reload.`;
+    guide.setAttribute("aria-busy", "false");
+  }
 }
 
-backButton.addEventListener("click", () => renderStep(currentStep - 1));
-nextButton.addEventListener("click", () => {
-  renderStep(currentStep === steps.length - 1 ? 0 : currentStep + 1);
-});
-
-const hashMatch = window.location.hash.match(/^#step-(\d+)$/);
-renderStep(hashMatch ? Number(hashMatch[1]) - 1 : 0);
+loadGuide();
