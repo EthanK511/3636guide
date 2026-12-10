@@ -41,33 +41,7 @@ Thanks and warm regards,
 P.S. If you are the wrong person to reach out to, please direct me to the appropriate person.</pre>
       <button class="copy-button" id="copyButton" type="button">Copy email</button>
       <p class="packet-note">Ask Ethan if you need to include the <a href="https://docs.google.com/document/d/1NlX8s9NCuroZgcrCJ6rTBGrAQN5hp6aZUWMbwR0hqGk/edit?tab=t.0" target="_blank" rel="noreferrer">sponsorship packet</a>. If so, download it as a PDF and attach it. CC <a href="mailto:3636businessteam@gmail.com">3636businessteam@gmail.com</a>.</p>
-      <p class="packet-note"><a href="#step-5" data-go-step="4">Read additional outreach tips</a>.</p>
-      <p class="action">When you finish this step, report back to Ethan to see what's next.</p>
-    `,
-  },
-  {
-    eyebrow: "Step 4",
-    title: "Make a sponsorship call.",
-    lede: "Practice the script, then make the call. If you do not know an answer, ask Ethan instead of guessing.",
-    body: `
-      <h2 class="call-steps-heading">Call steps</h2>
-      <ol class="call-steps">
-        <li><strong>Choose a contact.</strong> Ask Ethan for a phone number and company name, or get approval for a company you found.</li>
-        <li><strong>Practice.</strong> Read the script and decide what you want to say. Relax, and don't make up answers—ask Ethan if you are unsure.</li>
-        <li><strong>Call.</strong> Introduce yourself, explain why you're calling, and ask if they'd consider sponsoring the team.</li>
-      </ol>
-      <h2 class="call-steps-heading">Call script</h2>
-      <pre class="email" id="callTemplate">Hi, this is [Your name], from the Grant High School robotics team. We are a 50-person FIRST Robotics Competition team based in Portland, Oregon. We've been competing since 2011 and teaching students about robotics.
-
-This year, we are wondering if you would be interested in sponsoring us. We are looking for financial or in-kind support and have a sponsorship packet with more information that we can email you if you would like.
-
-If they want the packet: "Great! What email should we send it to?"
-
-If they ask what a sponsorship is: "A sponsorship is a donation. It could be money or tools and materials. Restaurants can also hold dine-in fundraisers where a portion of each order supports the team."
-
-If they say no: "That's alright. Thank you so much for talking with me. Have a good day!"</pre>
-      <button class="copy-button" id="copyCallButton" type="button">Copy call script</button>
-      <p class="packet-note"><a href="#step-5" data-go-step="4">Read the additional outreach tips</a>.</p>
+      <p class="packet-note"><a href="#step-4" data-go-step="3">Read additional outreach tips</a>.</p>
       <p class="action">When you finish this step, report back to Ethan to see what's next.</p>
     `,
   },
@@ -125,11 +99,6 @@ function renderStep(index) {
     copyButton.addEventListener("click", copyTemplate);
   }
 
-  const copyCallButton = document.querySelector("#copyCallButton");
-  if (copyCallButton) {
-    copyCallButton.addEventListener("click", copyCallTemplate);
-  }
-
   document.querySelectorAll("[data-go-step]").forEach((link) => {
     link.addEventListener("click", (event) => {
       event.preventDefault();
@@ -152,23 +121,6 @@ async function copyTemplate() {
 
   window.setTimeout(() => {
     copyButton.textContent = "Copy email";
-  }, 1800);
-}
-
-async function copyCallTemplate() {
-  const template = document.querySelector("#callTemplate");
-  const copyButton = document.querySelector("#copyCallButton");
-  if (!template || !copyButton) return;
-
-  try {
-    await navigator.clipboard.writeText(template.textContent);
-    copyButton.textContent = "Copied!";
-  } catch {
-    copyButton.textContent = "Select the script";
-  }
-
-  window.setTimeout(() => {
-    copyButton.textContent = "Copy call script";
   }, 1800);
 }
 

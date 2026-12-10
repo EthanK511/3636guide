@@ -146,29 +146,6 @@ h1 {
   font-size: 12px;
 }
 
-.call-steps-heading {
-  margin: 28px 0 12px;
-  font-size: 20px;
-}
-
-.call-steps {
-  display: grid;
-  gap: 12px;
-  max-width: 700px;
-  margin: 0;
-  padding-left: 26px;
-  line-height: 1.5;
-}
-
-.call-steps li {
-  padding-left: 4px;
-}
-
-.call-steps li::marker {
-  color: #c83d20;
-  font-weight: 900;
-}
-
 .email {
   max-height: 370px;
   overflow: auto;
